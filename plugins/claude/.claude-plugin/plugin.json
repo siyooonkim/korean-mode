@@ -1,0 +1,9 @@
+{
+  "name": "korean-mode",
+  "version": "0.3.0",
+  "description": "한국어로 답할 때 결론을 먼저 쓰고 이유를 구체적으로 설명합니다.",
+  "author": {
+    "name": "korean-mode"
+  },
+  "outputStyles": "./output-styles/"
+}

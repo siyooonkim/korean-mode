@@ -1,0 +1,13 @@
+{
+  "name": "korean-mode-local",
+  "owner": {
+    "name": "korean-mode"
+  },
+  "description": "한국어로 답할 때 결론을 먼저 쓰고 이유를 구체적으로 설명합니다.",
+  "plugins": [
+    {
+      "name": "korean-mode",
+      "source": "./plugins/claude"
+    }
+  ]
+}
