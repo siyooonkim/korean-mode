@@ -1,4 +1,5 @@
 """Offline integration check. Capture model inputs, never fabricate answers."""
+import argparse
 import json
 import os
 import shlex
@@ -8,6 +9,11 @@ import subprocess
 import tempfile
 from threading import Thread
 from zipfile import ZipFile
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--review", action="store_true",
+                    help="Open Codex in the temporary home for manual SessionStart review")
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parent
 rules = (root / "rules.txt").read_bytes().decode("utf-8")
@@ -69,36 +75,42 @@ with tempfile.TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Capture)
                CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL="1",
                CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT="0", ANTHROPIC_API_KEY="dummy",
                ANTHROPIC_BASE_URL=base)
-    with ZipFile(root / "dist/natural-korean-0.2.0.zip") as archive:
+    with ZipFile(root / "dist/korean-mode-0.3.0.zip") as archive:
         # Only run the one literal printf built from the reviewed local rules.
         payload = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": rules}}
         literal = "printf '%s\\n' " + shlex.quote(json.dumps(payload, ensure_ascii=False))
-        hook = json.loads(archive.read("natural-korean/plugins/codex/hooks/hooks.json"))
+        hook = json.loads(archive.read("korean-mode/plugins/codex/hooks/hooks.json"))
         if hook != {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": literal}]}]}}:
             raise ValueError("Unexpected hook definition")
-        if json.loads(archive.read("natural-korean/plugins/codex/.codex-plugin/plugin.json")).get("hooks"):
+        if json.loads(archive.read("korean-mode/plugins/codex/.codex-plugin/plugin.json")).get("hooks"):
             raise ValueError("Unexpected hook override")
+        for entry in archive.namelist():
+            assert archive.read(entry) == (root / entry.split("/", 1)[1]).read_bytes(), entry
         archive.extractall(home)
-    market = str(home / "natural-korean")
-    plugin = "natural-korean@natural-korean-local"
+    market = str(home / "korean-mode")
+    plugin = "korean-mode@korean-mode-local"
     run("claude", "plugin", "marketplace", "add", market)
     run("claude", "plugin", "install", plugin)
     for enabled in (False, True):
-        settings = {"outputStyle": "natural-korean:Natural Korean"} if enabled else {}
+        settings = {"outputStyle": "korean-mode:Korean Mode"} if enabled else {}
         body = run("claude", "-p", "--settings", json.dumps(settings), prompt, capture=True)
         check(body, body["messages"], int(enabled))
     run("claude", "plugin", "uninstall", plugin)
-    run("claude", "plugin", "marketplace", "remove", "natural-korean-local")
+    run("claude", "plugin", "marketplace", "remove", "korean-mode-local")
 
     run("codex", "plugin", "marketplace", "add", market)
     run("codex", "plugin", "add", plugin, "--json")
-    for trusted in (False, True):
-        flags = ["--dangerously-bypass-hook-trust"] if trusted else []
-        body = run("codex", "exec", "--skip-git-repo-check", *flags,
-                   "-c", 'model_provider="capture"', "-c", 'model="gpt-5.4"',
-                   "-c", 'model_providers.capture={name="Capture",base_url="' + base +
-                   '/v1",wire_api="responses",request_max_retries=0}', prompt, capture=True)
+    provider = ["-c", 'model_provider="capture"', "-c", 'model="gpt-5.4"',
+                "-c", 'model_providers.capture={name="Capture",base_url="' + base +
+                '/v1",wire_api="responses",request_max_retries=0}']
+    for trusted in ([False, True] if args.review else [False]):
+        if trusted:
+            print("Review only korean-mode's SessionStart hook in /hooks, then exit Codex.", flush=True)
+            subprocess.run(["codex", *provider], cwd=project, env=env, check=True)
+        body = run("codex", "exec", "--skip-git-repo-check", *provider, prompt, capture=True)
         check(body, [i for i in body["input"] if i.get("role") == "developer"], int(trusted))
+    if not args.review:
+        print("Trusted Codex hook not tested. Run smoke.py --review for manual approval.")
     run("codex", "plugin", "remove", plugin)
-    run("codex", "plugin", "marketplace", "remove", "natural-korean-local")
+    run("codex", "plugin", "marketplace", "remove", "korean-mode-local")
     server.shutdown()

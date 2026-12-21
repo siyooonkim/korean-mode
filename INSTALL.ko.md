@@ -1,71 +1,80 @@
-# Natural Korean 로컬 설치
+# korean-mode 설치 안내
 
-macOS에서 Claude Code 2.1.332와 Codex CLI 0.174.0으로 시험한 0.2.0 시제품입니다. 사용할 도구만 설치하세요. ZIP 안의 숨김 폴더까지 함께 풀어야 합니다. 0.1.0을 설치했다면 아래 절차로 별도 환경에서 새 버전을 시험할 수 있습니다. 기존 설치는 그대로 남습니다.
+Claude Code와 Codex CLI 중 현재 사용하는 도구에만 설치하세요. 두 도구 모두 마켓플레이스 이름은 `korean-mode-local`입니다. GitHub와 [설치용 ZIP](#zip으로-설치하기) 중 한 가지 방법만 선택하세요.
 
-## 기존 설정과 분리하기
+## 기존 설치 확인
 
-새 터미널에서 ZIP을 내려받은 폴더로 이동한 뒤 아래 명령을 실행하세요. 이 터미널에서만 두 도구의 설정과 플러그인 캐시를 임시 폴더로 분리합니다. 기존 로그인 정보도 복사하지 않습니다. 로그인 없이 설치와 목록 확인까지 할 수 있습니다. 실제 모델에 질문하려면 별도의 인증이나 로컬 모델이 필요할 수 있습니다.
+아래 명령으로 현재 사용하는 도구의 마켓플레이스와 플러그인 목록을 확인하세요.
 
-```sh
-PILOT="$(mktemp -d)" && unzip natural-korean-0.2.0.zip -d "$PILOT" &&
-mkdir -p "$PILOT/home/.codex" "$PILOT/project" &&
-cd "$PILOT/project" &&
-export HOME="$PILOT/home" CODEX_HOME="$PILOT/home/.codex" CLAUDE_CONFIG_DIR="$PILOT/home/.claude"
-echo "$PILOT"
-```
+| 도구 | 마켓플레이스 | 플러그인 |
+| --- | --- | --- |
+| Claude Code | `claude plugin marketplace list` | `claude plugin list --json` |
+| Codex CLI | `codex plugin marketplace list` | `codex plugin list --json` |
 
-오류가 나면 설치를 중단하세요. 이후 명령은 모두 같은 터미널에서 실행하세요. 설치 중에는 압축을 푼 폴더를 옮기거나 지우지 마세요.
+- `korean-mode@korean-mode-local`이 이미 있으면 재설치하지 말고 [설정 방법](#직접-활성화하기)을 확인하세요.
+- 예전 버전인 `natural-korean@natural-korean-local`을 사용 중이라면 [이전 방법](#기존-버전에서-이전하기)을 먼저 읽어 주세요. 두 버전을 함께 켜면 지침이 중복될 수 있습니다.
+- `korean-mode-local`이 이미 같은 저장소를 가리키면 아래 첫 번째 명령은 건너뛰세요. 출처가 다르거나 확인할 수 없다면 설치를 멈추세요.
 
-## Claude Code
+## GitHub에서 설치하기
 
-```sh
-claude plugin marketplace add "${PILOT:?}/natural-korean"
-claude plugin install natural-korean@natural-korean-local
-claude plugin list
-CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 claude
-```
+사용하는 도구에 해당하는 명령만 터미널에서 실행하세요. 마지막 명령은 설치 결과를 보여 줍니다.
 
-플러그인을 설치해도 문체는 자동으로 바뀌지 않습니다. Claude Code에서 `/output-style`을 열고 `natural-korean:Natural Korean`을 선택하세요. 원래 문체로 돌아가려면 같은 메뉴에서 `default`를 선택하세요. 위 실행 명령은 전체 시스템 프롬프트를 사용합니다. 이때 `keep-coding-instructions: true`가 기존 코딩 지침을 유지합니다. 짧은 시스템 프롬프트에는 해당 지침이 없습니다.
-
-## Codex
+Claude Code
 
 ```sh
-cat "${PILOT:?}/natural-korean/plugins/codex/hooks/hooks.json"
-codex plugin marketplace add "$PILOT/natural-korean"
-codex plugin add natural-korean@natural-korean-local
-codex plugin list --marketplace natural-korean-local --json
-codex
+claude plugin marketplace add siyooonkim/korean-mode
+claude plugin install korean-mode@korean-mode-local
+claude plugin list --json
 ```
 
-목록에서 `enabled`가 `true`인지 확인하세요. Codex에서 `/hooks`를 열어 이 플러그인의 `SessionStart` 명령을 검토하세요. `printf`로 상세 지침을 `additionalContext`에 담은 JSON만 출력합니다. 파일이나 네트워크에 접근하는 명령이 없는지 확인한 뒤 해당 훅만 신뢰하고 새 세션을 여세요. 신뢰하기 전에는 지침이 전달되지 않습니다. 훅이 바뀌면 다시 검토하세요.
-
-## 문안만 받는지 확인하기
-
-새 대화에서 “금요일 오후 3시 회의가 취소됐다고 팀에 알릴 문안만 써 줘.”라고 요청하세요. 예를 들어 “금요일 오후 3시 회의가 취소됐습니다.”처럼 바로 보낼 수 있는 문안만 나오면 됩니다. 시간과 취소 여부가 정확해야 하며 머리말, 설명, 대안, 작업 메모가 붙으면 실패입니다.
-
-실험 C의 원문에는 문안만 출력하라는 별도 규칙이 없습니다. 실제 답변이 요청한 형식을 지키는지는 직접 확인해야 합니다.
-
-## 해제하기
-
-각 도구를 종료한 뒤 설치한 터미널에서 설치한 쪽의 명령만 실행하세요. 임시 환경을 벗어난 터미널에서 실행하면 기본 계정의 설치에 영향을 줄 수 있습니다.
+Codex CLI
 
 ```sh
-claude plugin uninstall natural-korean@natural-korean-local
-claude plugin marketplace remove natural-korean-local
+codex plugin marketplace add siyooonkim/korean-mode
+codex plugin add korean-mode@korean-mode-local
+codex plugin list --marketplace korean-mode-local --json
+```
+
+새로 설치했다면 목록에서 `korean-mode@korean-mode-local`을 찾으세요. 버전은 `0.3.0`, `enabled`는 `true`여야 합니다. 이 값만으로 작성 지침이 적용됐는지는 알 수 없습니다.
+
+## 직접 활성화하기
+
+- Claude Code를 다시 열고 `/output-style`에서 `korean-mode:Korean Mode`를 선택하세요. 현재 프로젝트에 설정이 저장됩니다. 기존 코딩 지침을 유지하려면 전체 시스템 프롬프트를 사용하세요. 짧은 프롬프트를 쓰고 있다면 터미널에서 `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 claude`로 실행하세요.
+- Codex CLI를 다시 열고 시작 화면의 `Review hooks` 또는 `/hooks`에서 `SessionStart`를 선택하세요. 이름이 `Unnamed hook`으로 표시될 수 있습니다. `Source`가 `Plugin - korean-mode@korean-mode-local`인지 확인하세요. 명령이 잘려 보이면 설치된 플러그인의 `hooks/hooks.json` 전체를 [원본](plugins/codex/hooks/hooks.json)과 대조하세요. `printf`로 한국어 지침을 `additionalContext`에 담은 JSON만 출력해야 합니다. 파일이나 네트워크에 접근하는 명령이 있으면 승인하지 마세요. 해당 훅 화면에서 `t trust`가 보이면 `t`를 눌러 그 훅만 승인하세요. `Trusted`를 확인한 뒤 새 세션을 여세요. 훅이 바뀌면 다시 검토하세요.
+
+## 끄거나 제거하기
+
+Claude Code에서는 `/output-style`에서 이전 스타일을 선택하세요. Codex에서는 `/hooks` → `SessionStart`에서 해당 훅만 끄고 새 세션을 여세요.
+
+완전히 제거하려면 먼저 위와 같이 끈 뒤 도구를 종료하고 해당 명령만 실행하세요. 같은 마켓플레이스를 다른 플러그인이 사용 중이면 두 번째 줄은 건너뛰세요.
+
+```sh
+claude plugin uninstall korean-mode@korean-mode-local
+claude plugin marketplace remove korean-mode-local
 ```
 
 ```sh
-codex plugin remove natural-korean@natural-korean-local
-codex plugin marketplace remove natural-korean-local
+codex plugin remove korean-mode@korean-mode-local
+codex plugin marketplace remove korean-mode-local
 ```
 
-터미널을 닫으면 임시 환경 변수도 사라집니다. 설치할 때 출력한 임시 폴더는 필요한 파일이 없는지 확인한 뒤 Finder에서 삭제하세요.
+## 기존 버전에서 이전하기
 
-## 공식 문서와 시험 범위
+기존 설치와 ZIP을 보관하세요. Claude Code에서는 기존 스타일을 기본값으로 돌린 뒤 새 플러그인을 설치하고 새 스타일을 선택하세요. Codex에서는 기존 `SessionStart` 훅을 끈 뒤 새 플러그인을 설치하고 새 훅만 검토해 승인하세요. 되돌릴 때는 새 버전을 끄고 이전 스타일이나 훅을 다시 선택하세요.
 
-- [Claude Code 출력 스타일](https://code.claude.com/docs/en/output-styles)과 [로컬 마켓플레이스](https://code.claude.com/docs/en/plugin-marketplaces)
-- [Codex 플러그인 구성](https://developers.openai.com/codex/plugins/build)과 [훅 검토 및 실행](https://developers.openai.com/codex/hooks)
+## ZIP으로 설치하기
 
-Codex 플러그인 문서는 수동 설치한 데스크톱 플러그인의 훅을 지원 범위로 명시합니다. 이 시제품은 위 CLI 버전에서만 실행을 확인했습니다. 데스크톱 앱과 대화형 승인 화면은 시험하지 않았습니다. 자동 시험은 임시 환경에서 명령이 예상한 값과 일치하는지 확인한 후 한 번만 훅 신뢰 검사를 생략했습니다.
+설치용 `korean-mode-0.3.0.zip`을 받은 폴더에서 아래 명령을 실행하세요. 직접 빌드하는 경우에는 저장소 루트에서 `python3 build.py`를 실행한 뒤 `cd dist`로 이동하세요.
 
-로컬 수신기로 위 질문을 담은 요청을 검사했습니다. 스타일을 선택하기 전과 훅을 신뢰하기 전에는 지침이 없었습니다. 적용 후에는 두 CLI 모두 원문 전체(2,819자, UTF-8 6,495바이트)가 한 번씩 들어갔습니다. Codex에서는 `additionalContextLimit`을 따로 지정하지 않았고 기본 제한에서 원문이 잘리지 않았습니다. 실제 모델 응답은 생성하지 않았습니다.
+```sh
+mkdir -p "$HOME/.local/share" &&
+unzip korean-mode-0.3.0.zip -d "$HOME/.local/share/korean-mode-0.3.0"
+```
+
+[GitHub 설치 명령](#github에서-설치하기)의 첫 줄에서 `siyooonkim/korean-mode`를 `"$HOME/.local/share/korean-mode-0.3.0/korean-mode"`로 바꾸고 나머지는 동일하게 진행하세요. 마켓플레이스가 이 폴더를 참조하므로 플러그인을 사용하는 동안에는 옮기거나 지우지 마세요.
+
+## 설치 요청을 받은 도구가 지킬 사항
+
+1. 현재 도구의 기존 설치 여부를 먼저 확인하세요. 이미 설치돼 있다면 켜져 있는지 알려 주세요. 꺼진 플러그인을 임의로 켜거나 기존 버전을 제거하지 마세요. 이전 버전이 있으면 전환 요청을 받을 때까지 기다리세요.
+2. 허용된 범위에서 현재 도구의 설치 명령만 실행하세요. 다른 플러그인, 로그인 정보, 프로젝트 설정은 유지하세요. 승인이 필요하면 사용자에게 요청하세요.
+3. 목록 조회나 설치에 실패하면 멈추고 실패한 명령과 원인을 알려 주세요. 설치가 끝나면 목록에서 결과를 확인하고 사용자가 직접 할 설정을 알려 주세요. 출력 스타일 선택과 훅 승인은 사용자에게 맡기세요.
