@@ -47,14 +47,22 @@ def ask(prompt, enabled, model, project):
     return p.stdout.strip()
 
 
+def positive(value):
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return n
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--runs", type=int, default=3, help="answers per prompt and condition (default 3)")
-    parser.add_argument("--limit", type=int, help="use only the first N prompts")
+    parser.add_argument("--runs", type=positive, default=3, help="answers per prompt and condition (default 3)")
+    parser.add_argument("--limit", type=positive, help="use only the first N prompts")
     parser.add_argument("--model", help="model passed to claude --model")
-    parser.add_argument("--jobs", type=int, default=4, help="parallel claude processes (default 4)")
-    parser.add_argument("--seed", type=int, default=0, help="seed for the blind A/B order")
+    parser.add_argument("--jobs", type=positive, default=4, help="parallel claude processes (default 4)")
+    parser.add_argument("--seed", type=int, help="seed for the blind A/B order (default: random, saved in the key)")
     args = parser.parse_args()
+    seed = args.seed if args.seed is not None else random.randrange(2 ** 32)
 
     rules = (root / "rules.txt").read_text(encoding="utf-8")
     phrases = avoided_phrases(rules)
@@ -63,7 +71,12 @@ def main():
 
     # An empty project keeps repository instructions such as CLAUDE.md out of both conditions.
     with tempfile.TemporaryDirectory() as project, ThreadPoolExecutor(args.jobs) as pool:
-        answers = list(pool.map(lambda j: ask(prompts[j[0]], j[2], args.model, project), jobs))
+        futures = [pool.submit(ask, prompts[i], on, args.model, project) for i, _, on in jobs]
+        try:
+            answers = [f.result() for f in futures]
+        except Exception:
+            pool.shutdown(cancel_futures=True)
+            raise
 
     results = []
     for (i, run, on), text in zip(jobs, answers):
@@ -81,7 +94,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
-    rng = random.Random(args.seed)
+    rng = random.Random(seed)
     blind, key = [], []
     for i, prompt in enumerate(prompts):
         for run in range(args.runs):
@@ -91,7 +104,7 @@ def main():
             key.append(dict(pair=n, A="on" if pair[0]["enabled"] else "off", B="on" if pair[1]["enabled"] else "off"))
             blind.append(f"## {n}. {prompt}\n\n### A\n\n{pair[0]['answer']}\n\n### B\n\n{pair[1]['answer']}\n")
     (out / "blind.md").write_text("\n---\n\n".join(blind), encoding="utf-8")
-    (out / "blind-key.json").write_text(json.dumps(key, indent=1) + "\n", encoding="utf-8")
+    (out / "blind-key.json").write_text(json.dumps(dict(seed=seed, pairs=key), indent=1) + "\n", encoding="utf-8")
     print("saved", out)
 
 
