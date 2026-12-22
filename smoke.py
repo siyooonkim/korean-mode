@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Capture)
                CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL="1",
                CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT="0", ANTHROPIC_API_KEY="dummy",
                ANTHROPIC_BASE_URL=base)
-    with ZipFile(root / "dist/korean-mode-0.3.0.zip") as archive:
+    with ZipFile(root / "dist/korean-mode-0.3.1.zip") as archive:
         # Only run the one literal printf built from the reviewed local rules.
         payload = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": rules}}
         literal = "printf '%s\\n' " + shlex.quote(json.dumps(payload, ensure_ascii=False))

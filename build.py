@@ -7,12 +7,12 @@ from zipfile import ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent
 rules = (root / "rules.txt").read_bytes().decode("utf-8")
-if re.findall(r"^## (\d+)\.", rules, re.M) != list("12345679") + ["10"]:
-    raise ValueError("Expected experiment C sections 1–7, 9 and 10")
+if re.findall(r"^## (\d+)\.", rules, re.M) != list("123456789"):
+    raise ValueError("Expected rules sections 1–9 in order")
 
 name = "korean-mode"
 market = name + "-local"
-manifest = dict(name=name, version="0.3.0", description="한국어로 답할 때 결론을 먼저 쓰고 이유를 구체적으로 설명합니다.")
+manifest = dict(name=name, version="0.3.1", description="한국어로 답할 때 결론을 먼저 쓰고 이유를 구체적으로 설명합니다.")
 style = """---
 name: Korean Mode
 description: 한국어 답변에 공통 작성 지침을 적용합니다.

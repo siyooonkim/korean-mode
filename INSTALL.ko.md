@@ -37,7 +37,7 @@ codex plugin add korean-mode@korean-mode-local
 codex plugin list --marketplace korean-mode-local --json
 ```
 
-새로 설치했다면 목록에서 `korean-mode@korean-mode-local`을 찾으세요. 버전은 `0.3.0`, `enabled`는 `true`여야 합니다. 이 값만으로 작성 지침이 적용됐는지는 알 수 없습니다.
+새로 설치했다면 목록에서 `korean-mode@korean-mode-local`을 찾으세요. 버전은 `0.3.1`, `enabled`는 `true`여야 합니다. 이 값만으로 작성 지침이 적용됐는지는 알 수 없습니다.
 
 ## 직접 활성화하기
 
@@ -66,14 +66,14 @@ codex plugin marketplace remove korean-mode-local
 
 ## ZIP으로 설치하기
 
-설치용 `korean-mode-0.3.0.zip`을 받은 폴더에서 아래 명령을 실행하세요. 직접 빌드하는 경우에는 저장소 루트에서 `python3 build.py`를 실행한 뒤 `cd dist`로 이동하세요.
+설치용 `korean-mode-0.3.1.zip`을 받은 폴더에서 아래 명령을 실행하세요. 직접 빌드하는 경우에는 저장소 루트에서 `python3 build.py`를 실행한 뒤 `cd dist`로 이동하세요.
 
 ```sh
 mkdir -p "$HOME/.local/share" &&
-unzip korean-mode-0.3.0.zip -d "$HOME/.local/share/korean-mode-0.3.0"
+unzip korean-mode-0.3.1.zip -d "$HOME/.local/share/korean-mode-0.3.1"
 ```
 
-[GitHub 설치 명령](#github에서-설치하기)의 첫 줄에서 `siyooonkim/korean-mode`를 `"$HOME/.local/share/korean-mode-0.3.0/korean-mode"`로 바꾸고 나머지는 동일하게 진행하세요. 마켓플레이스가 이 폴더를 참조하므로 플러그인을 사용하는 동안에는 옮기거나 지우지 마세요.
+[GitHub 설치 명령](#github에서-설치하기)의 첫 줄에서 `siyooonkim/korean-mode`를 `"$HOME/.local/share/korean-mode-0.3.1/korean-mode"`로 바꾸고 나머지는 동일하게 진행하세요. 마켓플레이스가 이 폴더를 참조하므로 플러그인을 사용하는 동안에는 옮기거나 지우지 마세요.
 
 ## 설치 요청을 받은 도구가 지킬 사항
 
