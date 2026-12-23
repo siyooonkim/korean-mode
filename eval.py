@@ -14,6 +14,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import lint
+
 PROMPTS = [
     "Redis 캐시를 붙이면 우리 API 응답이 빨라질까? 판단 기준을 설명해줘.",
     "방금 로그인 API에 JWT 리프레시 토큰 로테이션을 추가했다고 가정하고, 팀장에게 보낼 작업 보고를 써줘.",
@@ -81,14 +83,16 @@ def main():
     results = []
     for (i, run, on), text in zip(jobs, answers):
         hits = {p: text.count(p) for p in phrases if p in text}
-        results.append(dict(prompt=prompts[i], run=run, enabled=on, chars=len(text), avoided=hits, answer=text))
+        results.append(dict(prompt=prompts[i], run=run, enabled=on, chars=len(text), avoided=hits,
+                            violations=[v["kind"] for v in lint.violations(text)], answer=text))
 
     print(f"{len(prompts)} prompts x {args.runs} runs, {len(phrases)} avoided phrases from rules.txt section 5")
-    print("condition  answers  avg_chars  avoided_phrase_hits")
+    print("condition  answers  avg_chars  avoided_phrase_hits  lint_violations")
     for on in (False, True):
         rows = [r for r in results if r["enabled"] == on]
         print(f"{'on' if on else 'off':<9}  {len(rows):>7}  {sum(r['chars'] for r in rows) / len(rows):>9.0f}"
-              f"  {sum(sum(r['avoided'].values()) for r in rows):>19}")
+              f"  {sum(sum(r['avoided'].values()) for r in rows):>19}"
+              f"  {sum(len(r['violations']) for r in rows):>15}")
 
     out = root / "dist" / ("eval-" + time.strftime("%Y%m%d-%H%M%S"))
     out.mkdir(parents=True, exist_ok=True)
