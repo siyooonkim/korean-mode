@@ -37,16 +37,16 @@ codex plugin add korean-mode@korean-mode-local
 codex plugin list --marketplace korean-mode-local --json
 ```
 
-새로 설치했다면 목록에서 `korean-mode@korean-mode-local`을 찾으세요. 버전은 `0.3.1`, `enabled`는 `true`여야 합니다. 이 값만으로 작성 지침이 적용됐는지는 알 수 없습니다.
+새로 설치했다면 목록에서 `korean-mode@korean-mode-local`을 찾으세요. 버전은 `0.4.0`, `enabled`는 `true`여야 합니다. 이 값만으로 작성 지침이 적용됐는지는 알 수 없습니다.
 
 ## 직접 활성화하기
 
-- Claude Code를 다시 열고 `/output-style`에서 `korean-mode:Korean Mode`를 선택하세요. 현재 프로젝트에 설정이 저장됩니다. 기존 코딩 지침을 유지하려면 전체 시스템 프롬프트를 사용하세요. 짧은 프롬프트를 쓰고 있다면 터미널에서 `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 claude`로 실행하세요.
-- Codex CLI를 다시 열고 시작 화면의 `Review hooks` 또는 `/hooks`에서 `SessionStart`를 선택하세요. 이름이 `Unnamed hook`으로 표시될 수 있습니다. `Source`가 `Plugin - korean-mode@korean-mode-local`인지 확인하세요. 명령이 잘려 보이면 설치된 플러그인의 `hooks/hooks.json` 전체를 [원본](plugins/codex/hooks/hooks.json)과 대조하세요. `printf`로 한국어 지침을 `additionalContext`에 담은 JSON만 출력해야 합니다. 파일이나 네트워크에 접근하는 명령이 있으면 승인하지 마세요. 해당 훅 화면에서 `t trust`가 보이면 `t`를 눌러 그 훅만 승인하세요. `Trusted`를 확인한 뒤 새 세션을 여세요. 훅이 바뀌면 다시 검토하세요.
+- Claude Code를 다시 열고 `/output-style`에서 `korean-mode:Korean Mode`를 선택하세요. 현재 프로젝트에 설정이 저장됩니다. 기존 코딩 지침을 유지하려면 전체 시스템 프롬프트를 사용하세요. 짧은 프롬프트를 쓰고 있다면 터미널에서 `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0 claude`로 실행하세요. 플러그인이 켜져 있으면 프롬프트를 보낼 때마다 `UserPromptSubmit` 훅이 핵심 리마인드를 함께 넣습니다. `/hooks`에서 `Source`가 `Plugin - korean-mode@korean-mode-local`인 `UserPromptSubmit` 훅을 확인하세요.
+- Codex CLI를 다시 열고 시작 화면의 `Review hooks` 또는 `/hooks`에서 `SessionStart`와 `UserPromptSubmit` 훅을 선택하세요. 이름이 `Unnamed hook`으로 표시될 수 있습니다. `Source`가 `Plugin - korean-mode@korean-mode-local`인지 확인하세요. 명령이 잘려 보이면 설치된 플러그인의 `hooks/hooks.json` 전체를 [원본](plugins/codex/hooks/hooks.json)과 대조하세요. `SessionStart`는 전체 한국어 지침을, `UserPromptSubmit`은 핵심 리마인드를 `additionalContext`에 담은 JSON만 출력해야 합니다. 파일이나 네트워크에 접근하는 명령이 있으면 승인하지 마세요. 해당 훅 화면에서 `t trust`가 보이면 `t`를 눌러 그 훅만 승인하세요. 두 훅 모두 `Trusted`를 확인한 뒤 새 세션을 여세요. 훅이 바뀌면 다시 검토하세요.
 
 ## 끄거나 제거하기
 
-Claude Code에서는 `/output-style`에서 이전 스타일을 선택하세요. Codex에서는 `/hooks` → `SessionStart`에서 해당 훅만 끄고 새 세션을 여세요.
+Claude Code에서는 `/output-style`에서 이전 스타일을 선택하고, `/hooks`에서 korean-mode의 `UserPromptSubmit` 훅을 끄거나 플러그인을 비활성화하세요. Codex에서는 `/hooks`에서 `SessionStart`와 `UserPromptSubmit` 훅을 모두 끄고 새 세션을 여세요.
 
 완전히 제거하려면 먼저 위와 같이 끈 뒤 도구를 종료하고 해당 명령만 실행하세요. 같은 마켓플레이스를 다른 플러그인이 사용 중이면 두 번째 줄은 건너뛰세요.
 
@@ -62,18 +62,18 @@ codex plugin marketplace remove korean-mode-local
 
 ## 기존 버전에서 이전하기
 
-기존 설치와 ZIP을 보관하세요. Claude Code에서는 기존 스타일을 기본값으로 돌린 뒤 새 플러그인을 설치하고 새 스타일을 선택하세요. Codex에서는 기존 `SessionStart` 훅을 끈 뒤 새 플러그인을 설치하고 새 훅만 검토해 승인하세요. 되돌릴 때는 새 버전을 끄고 이전 스타일이나 훅을 다시 선택하세요.
+기존 설치와 ZIP을 보관하세요. Claude Code에서는 기존 스타일을 기본값으로 돌린 뒤 새 플러그인을 설치하고 새 스타일을 선택하세요. Codex에서는 기존 `SessionStart` 훅을 끈 뒤 새 플러그인을 설치하고 `SessionStart`와 `UserPromptSubmit` 훅만 검토해 승인하세요. 되돌릴 때는 새 버전을 끄고 이전 스타일이나 훅을 다시 선택하세요.
 
 ## ZIP으로 설치하기
 
-설치용 `korean-mode-0.3.1.zip`을 받은 폴더에서 아래 명령을 실행하세요. 직접 빌드하는 경우에는 저장소 루트에서 `python3 build.py`를 실행한 뒤 `cd dist`로 이동하세요.
+설치용 `korean-mode-0.4.0.zip`을 받은 폴더에서 아래 명령을 실행하세요. 직접 빌드하는 경우에는 저장소 루트에서 `python3 build.py`를 실행한 뒤 `cd dist`로 이동하세요.
 
 ```sh
 mkdir -p "$HOME/.local/share" &&
-unzip korean-mode-0.3.1.zip -d "$HOME/.local/share/korean-mode-0.3.1"
+unzip korean-mode-0.4.0.zip -d "$HOME/.local/share/korean-mode-0.4.0"
 ```
 
-[GitHub 설치 명령](#github에서-설치하기)의 첫 줄에서 `siyooonkim/korean-mode`를 `"$HOME/.local/share/korean-mode-0.3.1/korean-mode"`로 바꾸고 나머지는 동일하게 진행하세요. 마켓플레이스가 이 폴더를 참조하므로 플러그인을 사용하는 동안에는 옮기거나 지우지 마세요.
+[GitHub 설치 명령](#github에서-설치하기)의 첫 줄에서 `siyooonkim/korean-mode`를 `"$HOME/.local/share/korean-mode-0.4.0/korean-mode"`로 바꾸고 나머지는 동일하게 진행하세요. 마켓플레이스가 이 폴더를 참조하므로 플러그인을 사용하는 동안에는 옮기거나 지우지 마세요.
 
 ## 설치 요청을 받은 도구가 지킬 사항
 
